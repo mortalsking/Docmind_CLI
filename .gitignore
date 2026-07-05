@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Local databases and logs
+*.db
+*.log
+*.sqlite
+
+# Environment variables
+.env
+
+# System Files
+.DS_Store
+Thumbs.db

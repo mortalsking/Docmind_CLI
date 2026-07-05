@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body {
+      width: 280px;
+      padding: 16px;
+      font-family: system-ui, sans-serif;
+      background: #0f0f0f;
+      color: #fff;
+    }
+    h2 { margin: 0 0 12px; font-size: 16px; color: #7dd3fc; }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #7dd3fc;
+      color: #0f0f0f;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover { background: #38bdf8; }
+    #status {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #86efac;
+      min-height: 20px;
+    }
+    #error { color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <h2>📚 Docmind</h2>
+  <button id="capture">Capture this page</button>
+  <div id="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>
