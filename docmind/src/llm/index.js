@@ -1,7 +1,11 @@
 import fetch from 'node-fetch';
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-dotenv.config();
+// Always resolve .env from the project root (docmind/), not the shell CWD
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 export async function generateQuestions(content) {
   const prompt = `You are a learning assistant. Given the article below, generate exactly 5 question-answer pairs that test understanding of the core concepts.
