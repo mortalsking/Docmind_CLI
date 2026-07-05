@@ -21,10 +21,12 @@ export const statsCommand = new Command('stats')
       retention >= 40 ? chalk.yellow :
       chalk.red;
 
-    console.log(chalk.cyan('\n📊 Docmind Stats\n'));
-    console.log(`  📄 Documents     ${chalk.white(totalDocs)}`);
-    console.log(`  ❓ Questions     ${chalk.white(totalQ)}`);
-    console.log(`  🔥 Due now       ${chalk.red(dueNow)}`);
-    console.log(`  🧠 Retention     ${retColor(retention + '%')}`);
-    console.log();
+    console.log(chalk.hex('#334155')('  ─────────────────────────────────────'));
+    console.log(chalk.cyan('  📊 Docmind Stats'));
+    console.log(chalk.hex('#334155')('  ─────────────────────────────────────\n'));
+    console.log(`  📄 Documents   ${chalk.white(String(totalDocs).padStart(6))}`);
+    console.log(`  ❓ Questions   ${chalk.white(String(totalQ).padStart(6))}`);
+    console.log(`  🔥 Due now     ${chalk.red(String(dueNow).padStart(6))}`);
+    console.log(`  🧠 Retention   ${retColor((retention + '%').padStart(6))}`);
+    console.log(chalk.hex('#334155')('\n  ─────────────────────────────────────\n'));
   });

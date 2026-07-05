@@ -10,44 +10,53 @@ export const quizCommand = new Command('quiz')
     const now = Math.floor(Date.now() / 1000);
 
     const due = db.prepare(`
-      SELECT q.*, d.title FROM questions q
+      SELECT q.*, d.title, d.url FROM questions q
       JOIN documents d ON d.id = q.doc_id
       WHERE q.due_at <= ?
       ORDER BY q.due_at ASC
     `).all(now);
 
     if (due.length === 0) {
-      console.log(chalk.green('\n✅ No questions due right now. Come back later!\n'));
+      console.log(chalk.green('\n  ✅ No questions due right now. Come back later!\n'));
       return;
     }
 
-    console.log(chalk.cyan(`\n📚 ${due.length} question(s) due for review\n`));
+    console.log(chalk.cyan(`  📚 ${due.length} question(s) due for review\n`));
+    console.log(chalk.hex('#1e293b')('  ─────────────────────────────────────\n'));
 
     let correct = 0;
+    let idx = 0;
 
     for (const q of due) {
-      console.log(chalk.yellow(`📄 From: ${q.title}`));
-      console.log(chalk.white(`\n❓ ${q.question}\n`));
+      idx++;
+      console.log(chalk.hex('#475569')(`  [${idx}/${due.length}]  `) + chalk.hex('#94a3b8')(q.title));
+      console.log();
+      console.log(chalk.yellow('  ❓ ') + chalk.white(q.question));
+      console.log();
 
       await inquirer.prompt([{
         type: 'input',
         name: 'attempt',
-        message: 'Your answer (press Enter to reveal):'
+        prefix: chalk.hex('#334155')(' ›'),
+        message: chalk.hex('#475569')('Your answer (Enter to reveal):'),
       }]);
 
-      console.log(chalk.green(`\n✅ Answer: ${q.answer}\n`));
+      console.log();
+      console.log(chalk.green('  ✅ Answer: ') + chalk.white(q.answer));
+      console.log();
 
       const { quality } = await inquirer.prompt([{
         type: 'list',
         name: 'quality',
-        message: 'How well did you know this?',
+        prefix: chalk.hex('#334155')(' ›'),
+        message: chalk.hex('#475569')('How well did you know this?'),
         choices: [
-          { name: '😵 Completely forgot', value: 0 },
-          { name: '😕 Wrong but familiar', value: 1 },
-          { name: '😐 Wrong but easy to recall', value: 2 },
-          { name: '🙂 Correct with effort', value: 3 },
-          { name: '😊 Correct with hesitation', value: 4 },
-          { name: '🔥 Perfect recall', value: 5 }
+          { name: chalk.red('😵  Completely forgot'), value: 0 },
+          { name: chalk.red('😕  Wrong but familiar'), value: 1 },
+          { name: chalk.yellow('😐  Wrong but easy to recall'), value: 2 },
+          { name: chalk.yellow('🙂  Correct with effort'), value: 3 },
+          { name: chalk.green('😊  Correct with hesitation'), value: 4 },
+          { name: chalk.green('🔥  Perfect recall'), value: 5 },
         ]
       }]);
 
@@ -57,15 +66,18 @@ export const quizCommand = new Command('quiz')
       const due_at = nextDueAt(result.interval);
 
       db.prepare(`
-        UPDATE questions SET
-          ease = ?, interval = ?, reps = ?, due_at = ?
+        UPDATE questions SET ease = ?, interval = ?, reps = ?, due_at = ?
         WHERE id = ?
       `).run(result.ease, result.interval, result.reps, due_at, q.id);
 
-      const days = result.interval === 1 ? 'tomorrow' : `in ${result.interval} days`;
-      console.log(chalk.gray(`   Next review: ${days}\n`));
-      console.log(chalk.gray('─'.repeat(50) + '\n'));
+      const when = result.interval === 1 ? 'tomorrow' : `in ${result.interval} days`;
+      console.log(chalk.hex('#334155')(`  🗓  Next review: ${when}`));
+      console.log(chalk.hex('#1e293b')('\n  ─────────────────────────────────────\n'));
     }
 
-    console.log(chalk.cyan(`\n📊 Session complete: ${correct}/${due.length} correct\n`));
+    const pct = Math.round((correct / due.length) * 100);
+    const scoreColor = pct >= 70 ? chalk.green : pct >= 40 ? chalk.yellow : chalk.red;
+
+    console.log(chalk.cyan('  📊 Session complete'));
+    console.log(chalk.gray('  Score: ') + scoreColor(`${correct}/${due.length} correct (${pct}%)\n`));
   });

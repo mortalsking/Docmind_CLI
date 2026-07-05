@@ -1,40 +1,262 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docmind</title>
   <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
     body {
-      width: 280px;
-      padding: 16px;
-      font-family: system-ui, sans-serif;
-      background: #0f0f0f;
-      color: #fff;
+      width: 300px;
+      background: #0d0d0d;
+      font-family: 'Courier New', Courier, monospace;
+      color: #e2e8f0;
+      overflow: hidden;
     }
-    h2 { margin: 0 0 12px; font-size: 16px; color: #7dd3fc; }
-    button {
+
+    /* ── Header ── */
+    .header {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+
+    .logo-icon {
+      width: 30px;
+      height: 30px;
+      background: #0f2744;
+      border: 1px solid #1e3a5f;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .logo-text {
+      color: #7dd3fc;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .logo-version {
+      margin-left: auto;
+      color: #334155;
+      font-size: 10px;
+    }
+
+    .tagline {
+      color: #334155;
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    /* ── Body ── */
+    .body {
+      padding: 14px 18px;
+    }
+
+    .page-label {
+      color: #475569;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      margin-bottom: 3px;
+    }
+
+    .page-url {
+      color: #94a3b8;
+      font-size: 11px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ── Button ── */
+    .btn-capture {
       width: 100%;
       padding: 10px;
       background: #7dd3fc;
-      color: #0f0f0f;
+      color: #0d0d0d;
       border: none;
-      border-radius: 6px;
-      font-weight: bold;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
       cursor: pointer;
-      font-size: 14px;
+      transition: background 0.15s, transform 0.1s;
+      margin-bottom: 12px;
     }
-    button:hover { background: #38bdf8; }
-    #status {
-      margin-top: 12px;
-      font-size: 13px;
-      color: #86efac;
-      min-height: 20px;
+
+    .btn-capture:hover  { background: #38bdf8; }
+    .btn-capture:active { transform: scale(0.98); }
+    .btn-capture:disabled {
+      background: #1e293b;
+      color: #475569;
+      cursor: not-allowed;
+      transform: none;
     }
-    #error { color: #fca5a5; }
+
+    /* ── Status ── */
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      min-height: 18px;
+      margin-bottom: 14px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-dot.idle    { background: #334155; }
+    .status-dot.loading { background: #fde68a; animation: pulse 1s infinite; }
+    .status-dot.success { background: #86efac; }
+    .status-dot.error   { background: #fca5a5; }
+    .status-dot.exists  { background: #c4b5fd; }
+
+    .status-text.idle    { color: #475569; }
+    .status-text.loading { color: #fde68a; }
+    .status-text.success { color: #86efac; }
+    .status-text.error   { color: #fca5a5; }
+    .status-text.exists  { color: #c4b5fd; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    /* ── Stats ── */
+    .stats-row {
+      display: flex;
+      border-top: 1px solid #1e293b;
+      padding-top: 12px;
+    }
+
+    .stat {
+      flex: 1;
+      text-align: center;
+    }
+
+    .stat + .stat { border-left: 1px solid #1e293b; }
+
+    .stat-num {
+      display: block;
+      color: #7dd3fc;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .stat-num.red    { color: #fca5a5; }
+    .stat-num.green  { color: #86efac; }
+    .stat-num.yellow { color: #fde68a; }
+
+    .stat-label {
+      display: block;
+      color: #334155;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      margin-top: 2px;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      background: #080808;
+      border-top: 1px solid #1e293b;
+      padding: 9px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .server-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: #334155;
+    }
+
+    .server-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .server-dot.online  { background: #86efac; }
+    .server-dot.offline { background: #fca5a5; }
+
+    .quiz-hint {
+      font-size: 10px;
+      color: #475569;
+      letter-spacing: 0.5px;
+    }
   </style>
 </head>
 <body>
-  <h2>📚 Docmind</h2>
-  <button id="capture">Capture this page</button>
-  <div id="status"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-row">
+      <div class="logo-icon">📚</div>
+      <span class="logo-text">DOCMIND</span>
+      <span class="logo-version">v0.1.0</span>
+    </div>
+    <div class="tagline">READ · RETAIN · RECALL</div>
+  </div>
+
+  <!-- Body -->
+  <div class="body">
+    <div class="page-label">CURRENT PAGE</div>
+    <div class="page-url" id="pageUrl">Loading...</div>
+
+    <button class="btn-capture" id="captureBtn">⚡ CAPTURE THIS PAGE</button>
+
+    <div class="status" id="statusRow">
+      <div class="status-dot idle" id="statusDot"></div>
+      <span class="status-text idle" id="statusText">Ready to capture</span>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat">
+        <span class="stat-num" id="statSaved">—</span>
+        <span class="stat-label">SAVED</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="statDue">—</span>
+        <span class="stat-label">DUE</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="statRet">—</span>
+        <span class="stat-label">RETAINED</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="server-row">
+      <div class="server-dot offline" id="serverDot"></div>
+      <span id="serverText">checking server...</span>
+    </div>
+    <span class="quiz-hint">docmind quiz →</span>
+  </div>
+
   <script src="popup.js"></script>
 </body>
 </html>

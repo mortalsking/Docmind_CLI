@@ -5,8 +5,16 @@ import db from '../db/index.js';
 import { generateQuestions } from '../llm/index.js';
 
 const app = express();
-app.use(cors());
-app.use(express.json());
+
+// Allow requests from the Chrome extension and browser
+app.use(cors({
+  origin: (origin, cb) => cb(null, true),   // allow all origins incl. chrome-extension://
+  methods: ['GET', 'POST'],
+  allowedHeaders: ['Content-Type'],
+}));
+
+app.use(express.json({ limit: '2mb' }));
+
 
 // Root route welcome
 app.get('/', (req, res) => {
@@ -53,15 +61,21 @@ app.post('/capture', async (req, res) => {
   }
 });
 
-// VS Code extension hits this
+// Extension / VS Code stats endpoint
 app.get('/due-count', (req, res) => {
-  const now = Math.floor(Date.now() / 1000);
-  const count = db.prepare('SELECT COUNT(*) as c FROM questions WHERE due_at <= ?').get(now).c;
-  res.json({ due: count });
+  const now      = Math.floor(Date.now() / 1000);
+  const total    = db.prepare('SELECT COUNT(*) as c FROM documents').get().c;
+  const due      = db.prepare('SELECT COUNT(*) as c FROM questions WHERE due_at <= ?').get(now).c;
+  const reviewed = db.prepare('SELECT COUNT(*) as c FROM questions WHERE reps > 0').get().c;
+  const totalQ   = db.prepare('SELECT COUNT(*) as c FROM questions').get().c;
+  const retention = totalQ > 0 ? Math.round((reviewed / totalQ) * 100) : 0;
+  res.json({ total, due, retention });
 });
 
 export function startServer(port = 7700) {
   app.listen(port, () => {
-    console.log(chalk.cyan(`\n🚀 Docmind server running on localhost:${port}\n`));
+    console.log(chalk.hex('#334155')('  ─────────────────────────────────────'));
+    console.log(chalk.cyan('  🚀 Docmind server') + chalk.gray(` → http://localhost:${port}`));
+    console.log(chalk.hex('#334155')('  ─────────────────────────────────────\n'));
   });
 }
